@@ -1,0 +1,118 @@
+{% extends "_crm_base.html" %}
+
+{% block title %}Sign in -- Demo CRM{% endblock %}
+
+{% block head_extra %}
+<style>
+  .qm-login-card {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    max-width: 680px;
+    min-height: 430px;
+    overflow: hidden;
+    box-shadow: var(--qm-shadow-lg);
+  }
+  .qm-login-brand-panel {
+    background: linear-gradient(160deg, var(--qm-primary), #2f2a9e 70%, #1f1b6e);
+    color: #fff;
+    padding: 34px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .qm-login-brand-panel .qm-brand-mark { background: rgba(255, 255, 255, 0.16); }
+  .qm-login-brand-panel p { font-size: 13px; line-height: 1.6; color: rgba(255, 255, 255, 0.85); margin: 0; }
+  .qm-login-points {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 12.5px;
+    color: rgba(255, 255, 255, 0.92);
+  }
+  .qm-login-points li { display: flex; align-items: center; gap: 8px; }
+  .qm-login-points li::before {
+    content: "";
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #7dd3fc; flex-shrink: 0;
+  }
+  .qm-login-form-panel { padding: 34px 32px 30px; }
+  .qm-demo-users {
+    margin-top: 18px;
+    font-size: 12px;
+    color: var(--qm-text-muted);
+    border-top: 1px solid var(--qm-border);
+    padding-top: 16px;
+    line-height: 1.75;
+  }
+
+  @media (max-width: 620px) {
+    .qm-login-card { grid-template-columns: 1fr; }
+    .qm-login-brand-panel { padding: 24px; }
+    .qm-login-form-panel { padding: 28px 24px; }
+    .qm-login-points { display: none; }
+  }
+
+  @media (max-height: 640px) and (min-width: 621px) {
+    .qm-card-page { align-items: flex-start; padding-block: 16px; }
+    .qm-login-card { min-height: 0; }
+    .qm-login-brand-panel, .qm-login-form-panel { padding-block: 24px; }
+    .qm-demo-users { margin-top: 14px; padding-top: 12px; }
+  }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="qm-card-page">
+  <div class="qm-card qm-login-card">
+    <div class="qm-login-brand-panel">
+      <div class="qm-brand">
+        <span class="qm-brand-mark">Q</span> QueryMate
+      </div>
+      <p>
+        This is a stand-in host platform for local testing -- sign in to open
+        your account and the embedded QueryMate chatbot exactly the way a
+        real CRM would.
+      </p>
+      <ul class="qm-login-points">
+        <li>Real login-gated session, not a URL param</li>
+        <li>Per-account AI provider &amp; API key</li>
+        <li>Table access scoped to your account</li>
+      </ul>
+    </div>
+
+    <div class="qm-login-form-panel">
+      <h1>Sign in</h1>
+      <p class="qm-subtitle">Demo CRM -- access your account to open the embedded chatbot.</p>
+
+      {% if error %}
+      <div class="qm-banner qm-banner-error">{{ error }}</div>
+      {% endif %}
+
+      <form method="post" action="/crm/login">
+        <div class="qm-field">
+          <label for="username">Username</label>
+          <input id="username" name="username" autocomplete="username" required />
+        </div>
+
+        <div class="qm-field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required />
+        </div>
+
+        <button type="submit" class="qm-btn-block">Sign in</button>
+      </form>
+
+      <div class="qm-demo-users">
+        Demo accounts (see <code class="qm-code">docs/CRM_DEMO.md</code>):<br />
+        <code class="qm-code">alice / alice-demo-pw</code> -- full access<br />
+        <code class="qm-code">bob / bob-demo-pw</code> -- same company as Alice, separate login<br />
+        <code class="qm-code">carol / carol-demo-pw</code> -- restricted table access
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

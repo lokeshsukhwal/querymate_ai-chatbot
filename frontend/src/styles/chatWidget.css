@@ -1,0 +1,562 @@
+.querymate-chat-widget {
+  display: flex;
+  height: 100%;
+  min-height: 480px;
+  width: 100%;
+  border: 1px solid var(--querymate-border);
+  border-radius: var(--querymate-radius);
+  overflow: hidden;
+  position: relative;
+  /* Sizes itself off its OWN box, not the browser viewport -- see the
+     "Responsive: compact container" block below. A host can embed this at
+     any width (full-page, a wide inline panel, or a narrow floating popup
+     like the demo CRM's launcher bubble) and it adapts to whatever room
+     it's actually given, instead of only reacting to viewport breakpoints
+     that don't fire when a desktop browser hosts a narrow container. */
+  container-type: inline-size;
+  container-name: querymate-widget;
+  background: var(--querymate-bg);
+  color: var(--querymate-text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* The widget is embedded in third-party/CRM pages whose global element
+   selectors may style every button, input and heading. Keep the widget's
+   controls visually isolated without affecting anything in the host page. */
+.querymate-chat-widget button,
+.querymate-chat-widget textarea,
+.querymate-chat-widget input {
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+.querymate-chat-widget button {
+  width: auto;
+  margin: 0;
+  line-height: 1.25;
+  font-weight: 600;
+  box-shadow: none;
+  transform: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.querymate-chat-widget button:active {
+  transform: none;
+}
+
+.querymate-sidebar-toggle {
+  display: none;
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 20;
+  background: var(--querymate-bg);
+  border: 1px solid var(--querymate-border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+  width: 34px;
+  height: 34px;
+  color: var(--querymate-text);
+  line-height: 1;
+  font-size: 0;
+}
+
+.querymate-sidebar-toggle::before {
+  content: "\2630";
+  font-size: 18px;
+  line-height: 1;
+}
+
+.querymate-sidebar-toggle:hover {
+  background: var(--querymate-bg-muted);
+  color: var(--querymate-primary);
+}
+
+.querymate-sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--querymate-bg-muted);
+  border-right: 1px solid var(--querymate-border);
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.querymate-sidebar-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.querymate-bulk-delete {
+  width: 100%;
+}
+
+.querymate-conversation-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+}
+
+.querymate-conversation-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 8px;
+  padding: 2px;
+}
+
+.querymate-conversation-item.is-active,
+.querymate-conversation-item:hover {
+  background: #e5e9f0;
+}
+
+.querymate-conversation-title {
+  flex: 1;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 8px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--querymate-text);
+  overflow: hidden;
+}
+
+.querymate-conversation-title > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.querymate-conversation-meta {
+  font-size: 0.7rem;
+  color: var(--querymate-text-muted);
+}
+
+.querymate-chat-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.querymate-chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--querymate-border);
+  min-height: 58px;
+  background: var(--querymate-bg);
+}
+
+.querymate-chat-widget .querymate-chat-header h1 {
+  font-size: 1rem;
+  margin: 0;
+  line-height: 1.3;
+  color: var(--querymate-text);
+}
+
+.querymate-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---- Setup screen (public-demo self-serve config, see SetupScreen.jsx) ---- */
+.querymate-setup-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 480px;
+  padding: 24px;
+  background: var(--querymate-bg-muted);
+  border: 1px solid var(--querymate-border);
+  border-radius: var(--querymate-radius);
+}
+
+.querymate-setup-form {
+  width: 100%;
+  max-width: 420px;
+  background: var(--querymate-bg);
+  border: 1px solid var(--querymate-border);
+  border-radius: var(--querymate-radius);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.querymate-setup-form h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.querymate-setup-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--querymate-text);
+}
+
+.querymate-setup-form input,
+.querymate-setup-form select {
+  font-weight: 400;
+  font-size: 0.9rem;
+  padding: 8px 10px;
+  border: 1px solid var(--querymate-border);
+  border-radius: 8px;
+  font-family: inherit;
+}
+
+.querymate-setup-form .querymate-btn-primary {
+  margin-top: 4px;
+}
+
+.querymate-landing-cta {
+  text-align: center;
+  text-decoration: none;
+  padding: 12px 14px;
+}
+
+.querymate-landing-hint {
+  margin-top: -8px;
+}
+
+.querymate-landing-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--querymate-text-muted);
+  font-size: 0.75rem;
+  margin: 4px 0;
+}
+.querymate-landing-divider::before,
+.querymate-landing-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--querymate-border);
+}
+
+.querymate-landing-manual {
+  text-align: center;
+}
+
+.querymate-message-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.querymate-message {
+  max-width: 75%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.querymate-message-content p {
+  margin: 0 0 6px 0;
+}
+
+.querymate-message-user {
+  align-self: flex-end;
+  background: var(--querymate-primary);
+  color: white;
+}
+
+.querymate-message-assistant {
+  align-self: flex-start;
+  background: var(--querymate-bg-muted);
+  color: var(--querymate-text);
+}
+
+.querymate-sql-details {
+  margin-top: 6px;
+  font-size: 0.75rem;
+}
+
+.querymate-sql-details pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 8px;
+  border-radius: 6px;
+}
+
+.querymate-typing {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.querymate-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--querymate-text-muted);
+  animation: querymate-bounce 1s infinite ease-in-out;
+}
+.querymate-dot:nth-child(2) { animation-delay: 0.15s; }
+.querymate-dot:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes querymate-bounce {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; }
+  40% { transform: scale(1); opacity: 1; }
+}
+
+.querymate-empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  gap: 12px;
+}
+
+.querymate-chat-widget .querymate-empty-state h2 {
+  margin: 0;
+  color: var(--querymate-text);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.querymate-chat-widget .querymate-empty-state p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.querymate-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  max-width: 480px;
+}
+
+.querymate-chat-widget .querymate-suggestion-chip {
+  border: 1px solid var(--querymate-border);
+  background: var(--querymate-bg);
+  color: var(--querymate-text);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.querymate-chat-widget .querymate-suggestion-chip:hover {
+  background: #eff6ff;
+  border-color: var(--querymate-primary);
+  color: var(--querymate-primary);
+}
+
+.querymate-message-input {
+  border-top: 1px solid var(--querymate-border);
+  padding: 10px 16px 14px;
+  background: var(--querymate-bg);
+}
+
+.querymate-input-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.querymate-chat-widget .querymate-input-row textarea {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  min-height: 38px;
+  resize: none;
+  border: 1px solid var(--querymate-border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--querymate-text);
+  background: var(--querymate-bg);
+  max-height: 120px;
+}
+
+.querymate-chat-widget .querymate-input-row textarea:focus {
+  outline: none;
+  border-color: var(--querymate-primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.querymate-pending-attachments {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.querymate-attachment-chip {
+  font-size: 0.75rem;
+  background: var(--querymate-bg-muted);
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+
+.querymate-chat-widget .querymate-btn-primary,
+.querymate-chat-widget .querymate-btn-secondary,
+.querymate-chat-widget .querymate-btn-danger {
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.querymate-chat-widget .querymate-btn-primary {
+  background: var(--querymate-primary);
+  color: white;
+}
+.querymate-chat-widget .querymate-btn-primary:hover { background: var(--querymate-primary-dark); }
+.querymate-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.querymate-chat-widget .querymate-btn-secondary {
+  background: var(--querymate-bg);
+  border: 1px solid var(--querymate-border);
+  color: var(--querymate-text);
+  /* This class is shared by a <button> (standalone demo) and an <a> (the
+     in-widget "AI settings" link shown when a host supplies settingsUrl,
+     see ChatWidget.jsx) -- reset link-only defaults so both render
+     identically. */
+  text-decoration: none;
+  display: inline-block;
+}
+
+.querymate-chat-widget .querymate-btn-secondary:hover {
+  background: var(--querymate-bg-muted);
+  border-color: #cbd5e1;
+  color: var(--querymate-text);
+}
+
+.querymate-btn-danger {
+  background: #fee2e2;
+  color: var(--querymate-danger);
+}
+.querymate-btn-danger:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.querymate-chat-widget .querymate-icon-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+  padding: 4px 8px;
+  color: var(--querymate-text-muted);
+}
+.querymate-chat-widget .querymate-icon-btn:hover {
+  background: transparent;
+  color: var(--querymate-danger);
+}
+
+.querymate-error-banner {
+  background: #fee2e2;
+  color: var(--querymate-danger);
+  padding: 8px 16px;
+  font-size: 0.8rem;
+}
+
+.querymate-muted {
+  color: var(--querymate-text-muted);
+  font-size: 0.8rem;
+}
+
+.querymate-export-menu {
+  position: relative;
+}
+
+.querymate-export-dropdown {
+  position: absolute;
+  right: 0;
+  top: 110%;
+  background: var(--querymate-bg);
+  border: 1px solid var(--querymate-border);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+  min-width: 140px;
+}
+
+.querymate-export-dropdown button {
+  background: none;
+  border: none;
+  text-align: left;
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+.querymate-export-dropdown button:hover { background: var(--querymate-bg-muted); }
+
+/* ---- Responsive: compact container (JD 2.1 "remain responsive") ----
+   Driven by the widget's OWN width via a container query, not the browser
+   viewport. A host can embed this widget narrow (a floating popup panel,
+   a phone-width screen) or wide (a full inline dashboard panel) and it
+   collapses the sidebar behind a toggle whenever ITS OWN box is tight,
+   regardless of how wide the surrounding page/browser happens to be. A
+   plain @media viewport query would never fire for a narrow container on
+   a wide desktop browser, which is exactly what caused the sidebar to
+   overflow/clip instead of collapsing. Falls back to the old @media rule
+   for browsers without container query support (Safari <16, older
+   Chrome/Firefox) so the widget still degrades sensibly full-width. */
+@supports not (container-type: inline-size) {
+  @media (max-width: 768px) {
+    .querymate-sidebar-toggle { display: block; }
+    .querymate-sidebar {
+      position: absolute; inset: 0 30% 0 0; z-index: 15;
+      transform: translateX(-100%); transition: transform 0.2s ease-in-out;
+      box-shadow: 2px 0 12px rgba(0, 0, 0, 0.15);
+    }
+    .querymate-sidebar.is-open { transform: translateX(0); }
+    .querymate-chat-header { padding-left: 48px; }
+    .querymate-message { max-width: 90%; }
+  }
+}
+
+@container querymate-widget (max-width: 640px) {
+  .querymate-sidebar-toggle {
+    display: block;
+  }
+
+  .querymate-sidebar {
+    position: absolute;
+    inset: 0 30% 0 0;
+    z-index: 15;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease-in-out;
+    box-shadow: 2px 0 12px rgba(0, 0, 0, 0.15);
+  }
+
+  .querymate-sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .querymate-chat-header {
+    padding-left: 48px;
+  }
+
+  .querymate-message {
+    max-width: 90%;
+  }
+}

@@ -1,0 +1,221 @@
+{% extends "_crm_base.html" %}
+
+{% block title %}Dashboard -- Demo CRM{% endblock %}
+
+{% block head_extra %}
+{% if widget_built %}
+<link rel="stylesheet" href="/crm/widget-assets/querymate-widget.css" />
+{% endif %}
+<style>
+  header.qm-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 28px;
+    background: var(--qm-surface);
+    border-bottom: 1px solid var(--qm-border);
+  }
+  .qm-topbar-who {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--qm-text-muted);
+  }
+  .qm-topbar-actions { display: flex; align-items: center; gap: 8px; }
+  .qm-topbar-actions a.qm-btn {
+    text-decoration: none;
+    padding: 7px 14px;
+    font-size: 13px;
+  }
+
+  main.qm-main {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  section.qm-panel {
+    background: var(--qm-surface);
+    border: 1px solid var(--qm-border);
+    border-radius: var(--qm-radius);
+    box-shadow: var(--qm-shadow-sm);
+    padding: 20px 22px;
+    margin: 0 auto 20px;
+    flex: 0 0 auto;
+    width: max-content;
+    min-width: 100%;
+    max-width: none;
+    overflow: visible;
+  }
+  main.qm-main > section.qm-panel:nth-last-of-type(-n + 2) {
+    align-self: flex-start;
+    margin-left: 50%;
+    margin-right: 0;
+    transform: translateX(-50%);
+  }
+  .qm-scope-note { font-size: 12px; color: var(--qm-text-muted); margin-top: -4px; margin-bottom: 12px; }
+
+  table.qm-table {
+    width: max-content;
+    min-width: 100%;
+    max-width: none;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .qm-table th, .qm-table td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--qm-border);
+    white-space: nowrap;
+  }
+  .qm-table th {
+    color: var(--qm-text-muted);
+    font-weight: 600;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+  .qm-table tbody tr:nth-child(even) { background: #fafbff; }
+  .qm-table tbody tr:hover { background: var(--qm-primary-soft); }
+
+  /* ---- Floating chatbot launcher, popup-style like a standard
+     third-party chat widget (Intercom/Drift/Salesforce Agentforce, etc.)
+     This is host-page chrome, not part of the QueryMate widget itself --
+     any real host embeds the widget however fits its own UI (inline panel,
+     modal, or a launcher bubble like this one). ---- */
+  .qm-launcher {
+    position: fixed; bottom: 24px; right: 24px; width: 60px; height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--qm-primary), var(--qm-accent));
+    color: #fff; border: none;
+    box-shadow: 0 14px 32px rgba(79, 70, 229, 0.35); cursor: pointer;
+    display: flex; align-items: center; justify-content: center; z-index: 1000;
+    transition: transform 0.15s ease;
+  }
+  .qm-launcher:hover { transform: scale(1.06); }
+  .qm-launcher svg { width: 26px; height: 26px; }
+  .qm-launcher .qm-icon-close { display: none; }
+  .qm-launcher.qm-open .qm-icon-chat { display: none; }
+  .qm-launcher.qm-open .qm-icon-close { display: block; }
+
+  .qm-popup-panel {
+    position: fixed; bottom: 96px; right: 24px;
+    width: 380px; max-width: calc(100vw - 32px);
+    height: 620px; max-height: calc(100vh - 140px);
+    background: #fff; border-radius: 18px;
+    box-shadow: var(--qm-shadow-lg);
+    overflow: hidden; display: none; flex-direction: column; z-index: 999;
+    opacity: 0; transform: translateY(16px);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  .qm-popup-panel.qm-open {
+    display: flex; opacity: 1; transform: translateY(0);
+  }
+
+  .qm-not-built-badge {
+    position: fixed; bottom: 24px; right: 24px; width: 260px;
+    background: var(--qm-surface); border: 1px solid var(--qm-border); border-radius: var(--qm-radius);
+    padding: 14px 16px; font-size: 12px; color: var(--qm-text-muted); line-height: 1.6;
+    box-shadow: var(--qm-shadow-md); z-index: 1000;
+  }
+</style>
+{% endblock %}
+
+{% block body %}
+<header class="qm-topbar">
+  <div class="qm-brand">
+    <span class="qm-brand-mark">Q</span> Demo CRM
+  </div>
+  <div class="qm-topbar-actions">
+    <div class="qm-topbar-who">
+      <span>{{ user.display_name }} &middot; {{ user.customer_id }} / {{ user.user_id }}</span>
+      <span class="qm-pill">{{ user.ai_engine }}</span>
+    </div>
+    <a class="qm-btn qm-btn-ghost" href="/crm/settings">AI settings</a>
+    <a class="qm-btn qm-btn-ghost" href="/crm/logout">Log out</a>
+  </div>
+</header>
+
+<main class="qm-main">
+  {% if not preview_tables %}
+  <section class="qm-panel">
+    <h2>No data to show</h2>
+    <p class="qm-scope-note">
+      Either <code class="qm-code">{{ user.customer_id }}</code> hasn't been seeded yet
+      (run <code class="qm-code">python -m scripts.seed_demo_data</code>), or this
+      account's allowed tables don't match anything in that database.
+    </p>
+  </section>
+  {% endif %}
+
+  {% for table in preview_tables %}
+  <section class="qm-panel">
+    <h2>{{ table.name }}</h2>
+    <p class="qm-scope-note">Read-only preview, first 5 rows -- exactly the table scope this account's chatbot session is allowed to query.</p>
+    <table class="qm-table">
+      <thead>
+        <tr>{% for col in table.columns %}<th>{{ col }}</th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+        {% for row in table.rows %}
+        <tr>{% for col in table.columns %}<td>{{ row[col] }}</td>{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endfor %}
+</main>
+
+{% if widget_built %}
+<!-- Floating launcher bubble -- click to open/close the popup chat panel,
+     the same pattern real host pages use (Intercom, Drift, Salesforce
+     Agentforce, etc.): a small always-visible button that reveals a
+     compact chat panel on top of the page, instead of an inline panel
+     that eats into the page layout. -->
+<button type="button" class="qm-launcher" id="qmLauncher" aria-label="Open QueryMate chat" aria-expanded="false" aria-controls="qmPopupPanel">
+  <svg class="qm-icon-chat" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M4 4.5h16a1 1 0 0 1 1 1V16a1 1 0 0 1-1 1H9.5L4.8 20.6a.6.6 0 0 1-.96-.48V17H4a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1z" fill="currentColor"/>
+  </svg>
+  <svg class="qm-icon-close" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+  </svg>
+</button>
+
+<div class="qm-popup-panel" id="qmPopupPanel" role="dialog" aria-label="QueryMate chat">
+  <div id="querymate-root" style="height:100%"></div>
+</div>
+
+<script>
+  // Set by THIS server-rendered page from the signed-in CRM session --
+  // never from a URL param or anything the browser/user could edit. This
+  // is exactly what a real host page is expected to do (see
+  // frontend/src/main.jsx).
+  window.QueryMateEmbedConfig = {{ embed_config_json | safe }};
+</script>
+<script type="module" src="/crm/widget-assets/querymate-widget.js"></script>
+<script>
+  (function () {
+    var launcher = document.getElementById("qmLauncher");
+    var panel = document.getElementById("qmPopupPanel");
+    launcher.addEventListener("click", function () {
+      var isOpen = panel.classList.toggle("qm-open");
+      launcher.classList.toggle("qm-open", isOpen);
+      launcher.setAttribute("aria-expanded", String(isOpen));
+    });
+  })();
+</script>
+{% else %}
+<div class="qm-not-built-badge">
+  <strong>Widget not built yet.</strong><br /><br />
+  Run this once, then reload this page:
+  <br /><br />
+  <code class="qm-code">cd frontend && npm install && npm run build</code>
+  <br /><br />
+  See <code class="qm-code">docs/CRM_DEMO.md</code> for details.
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,41 @@
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+pydantic==2.9.2
+pydantic-settings==2.5.2
+SQLAlchemy==2.0.35
+python-multipart==0.0.9
+pypdf==4.3.1
+python-docx==1.1.2
+reportlab==4.2.2
+langchain==0.3.3
+langchain-openai==0.2.2
+langchain-community==0.3.2
+openai==1.51.2
+sqlglot==25.24.2
+httpx==0.27.2
+python-dotenv==1.0.1
+tenacity==8.5.0
+loguru==0.7.2
+itsdangerous==2.2.0
+jinja2==3.1.4
+pytest==8.3.3
+pytest-asyncio==0.24.0
+
+# Optional: only needed if a customer session selects aiEngine=anthropic.
+# Must stay on the 0.3.x line to match langchain==0.3.3 / langchain-core 0.3.x
+# pinned above -- installing an unpinned/newer langchain-anthropic will pull
+# in langchain-core 1.x and break everything else in this file.
+# langchain-anthropic==0.3.3
+
+# Optional: only needed if a customer session selects aiEngine=gemini (Google
+# Gemini). Same reasoning as langchain-anthropic above -- pinned to the last
+# release still compatible with langchain-core 0.3.x. Pulls in the (now
+# deprecated upstream, but still functional) google-generativeai SDK; this
+# only affects a harmless FutureWarning at import time, not behavior.
+# langchain-google-genai==2.0.4
+
+# Groq is selectable from both the CRM settings page and the standalone
+# widget, so its adapter must be part of the normal install rather than an
+# optional package that only fails once the first chat message is sent.
+# Keep this on the newest release compatible with langchain-core 0.3.x.
+langchain-groq==0.3.0

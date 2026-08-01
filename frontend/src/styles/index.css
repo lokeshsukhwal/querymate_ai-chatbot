@@ -1,0 +1,23 @@
+:root {
+  --querymate-primary: #2563eb;
+  --querymate-primary-dark: #1d4ed8;
+  --querymate-bg: #ffffff;
+  --querymate-bg-muted: #f5f7fa;
+  --querymate-border: #e2e8f0;
+  --querymate-text: #1a202c;
+  --querymate-text-muted: #64748b;
+  --querymate-danger: #dc2626;
+  --querymate-radius: 10px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body, html, #querymate-root {
+  height: 100%;
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--querymate-text);
+  background: var(--querymate-bg);
+}

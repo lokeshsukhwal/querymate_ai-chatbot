@@ -1,0 +1,66 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+.python-version
+*.egg-info/
+
+# Backend runtime data (never ship customer data / secrets)
+backend/storage/*.db
+backend/storage/*.db-journal
+backend/storage/*.db-shm
+backend/storage/*.db-wal
+backend/storage/*.log
+backend/storage/customer_dbs/*
+backend/storage/uploads/*
+backend/storage/exports/*
+!backend/storage/customer_dbs/.gitkeep
+!backend/storage/uploads/.gitkeep
+!backend/storage/exports/.gitkeep
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+frontend/coverage/
+frontend/*.timestamp-*.mjs
+
+# Secrets, local credentials, and certificates
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
+
+# Logs, caches, and temporary files
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+.cache/
+tmp/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
